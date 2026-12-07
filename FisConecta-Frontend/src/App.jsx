@@ -189,9 +189,9 @@ function Auth({ enter, enterDemo, theme, register = false }) {
   function submit(event) {
     event.preventDefault();
     void action.run(async () => {
-      const email = form.email.trim();
+      const email = form.email.trim().toLowerCase();
       if (!register) return enter(email, form.password);
-      if (!email.toLowerCase().endsWith('@uncp.edu.pe')) throw new Error('Usa tu correo institucional @uncp.edu.pe.');
+      if (!email.endsWith('@uncp.edu.pe')) throw new Error('Usa tu correo institucional @uncp.edu.pe.');
       await request('auth/registro/', { method: 'POST', public: true, body: { ...form, email, fecha_nacimiento: form.fecha_nacimiento || null } });
       setRegistered(true);
     });
@@ -225,7 +225,7 @@ function Auth({ enter, enterDemo, theme, register = false }) {
             <Field label="Apellidos" name="last_name" value={form.last_name} onChange={change} required maxLength={150} autoComplete="family-name" />
           </div>}
           <Field label="Correo institucional" type="email" name="email" value={form.email} onChange={change}
-            placeholder="nombre@uncp.edu.pe" autoComplete="username" required />
+            placeholder="nombre@uncp.edu.pe" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
           {register && <Field label="Fecha de nacimiento" type="date" max={dateOffset()} name="fecha_nacimiento" value={form.fecha_nacimiento} onChange={change} />}
           <Field label="Contraseña" type="password" name="password" value={form.password} onChange={change}
             placeholder={register ? 'Mínimo 8 caracteres' : 'Ingresa tu contraseña'} minLength={register ? 8 : undefined}

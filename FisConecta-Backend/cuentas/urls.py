@@ -6,6 +6,7 @@ from rest_framework_simplejwt.views import (
 )
 from drf_spectacular.utils import OpenApiExample, extend_schema, extend_schema_view
 
+from .serializers import IngresoSerializer
 from .views import MeView, RegistroView
 
 TokenObtainPairView = extend_schema_view(
@@ -56,7 +57,7 @@ TokenBlacklistView = extend_schema_view(
 
 urlpatterns = [
     path("registro/", RegistroView.as_view(), name="registro"),
-    path("token/", TokenObtainPairView.as_view(), name="token"),
+    path("token/", TokenObtainPairView.as_view(serializer_class=IngresoSerializer), name="token"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     path("logout/", TokenBlacklistView.as_view(), name="logout"),
     path("me/", MeView.as_view(), name="me"),

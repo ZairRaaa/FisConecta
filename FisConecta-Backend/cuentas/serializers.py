@@ -1,11 +1,25 @@
 from django.contrib.auth.password_validation import validate_password
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import Usuario
 
 # Cambia este dominio por el correo institucional real de la FIS
 DOMINIO_INSTITUCIONAL = "@uncp.edu.pe"
+CORREO_YA_REGISTRADO = "Ya existe una cuenta con este correo. Ve a Inicia sesión para entrar."
+
+
+class IngresoSerializer(TokenObtainPairSerializer):
+    default_error_messages = {
+        "no_active_account": "El correo o la contraseña son incorrectos. Si aún no tienes cuenta, regístrate.",
+    }
+
+    def validate(self, attrs):
+        attrs[self.username_field] = attrs[self.username_field].strip().lower()
+        return super().validate(attrs)
 
 
 def validar_fecha_nacimiento(value):
@@ -32,6 +46,12 @@ class UsuarioSerializer(serializers.ModelSerializer):
 class RegistroEstudianteSerializer(serializers.ModelSerializer):
     """Registro público: siempre crea un estudiante (POST /auth/registro/)."""
 
+    email = serializers.EmailField(
+        max_length=254,
+        validators=[
+            UniqueValidator(queryset=Usuario.objects.all(), lookup="iexact", message=CORREO_YA_REGISTRADO)
+        ],
+    )
     password = serializers.CharField(write_only=True, validators=[validate_password])
 
     class Meta:
@@ -48,4 +68,10 @@ class RegistroEstudianteSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        return Usuario.objects.create_user(rol=Usuario.Rol.ESTUDIANTE, **validated_data)
+        try:
+            with transaction.atomic():
+                return Usuario.objects.create_user(rol=Usuario.Rol.ESTUDIANTE, **validated_data)
+        except IntegrityError:
+            if Usuario.objects.filter(email__iexact=validated_data["email"]).exists():
+                raise serializers.ValidationError({"email": CORREO_YA_REGISTRADO}) from None
+            raise

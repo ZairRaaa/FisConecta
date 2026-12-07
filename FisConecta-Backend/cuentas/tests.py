@@ -55,13 +55,35 @@ class AuthYPermisosTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data["rol"], "estudiante")
 
+    def test_inicio_de_sesion_normaliza_correo(self):
+        token = self._token("  VALENTINA@UNCP.EDU.PE  ")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        r = self.client.get("/api/v1/auth/me/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["email"], self.estudiante.email)
+
+    def test_inicio_de_sesion_con_credenciales_incorrectas_responde_en_espanol(self):
+        r = self.client.post("/api/v1/auth/token/", {
+            "email": self.estudiante.email,
+            "password": "Clave-incorrecta-123",
+        })
+        self.assertEqual(r.status_code, 401)
+        self.assertIn("El correo o la contraseña son incorrectos", r.data["detail"])
+
     def test_registro_crea_estudiante_y_exige_dominio(self):
         ok = self.client.post("/api/v1/auth/registro/", {
-            "email": "diego@uncp.edu.pe", "first_name": "Diego", "last_name": "Quispe",
+            "email": "Diego@UNCP.EDU.PE", "first_name": "Diego", "last_name": "Quispe",
             "password": "Otra-clave-456",
         })
         self.assertEqual(ok.status_code, 201, ok.data)
         self.assertTrue(Usuario.objects.get(email="diego@uncp.edu.pe").es_estudiante)
+        duplicado = self.client.post("/api/v1/auth/registro/", {
+            "email": "DIEGO@uncp.edu.pe", "first_name": "Diego", "last_name": "Quispe",
+            "password": "Otra-clave-456",
+        })
+        self.assertEqual(duplicado.status_code, 400)
+        self.assertIn("Ya existe una cuenta con este correo", duplicado.data["email"][0])
+        self.assertEqual(Usuario.objects.filter(email__iexact="diego@uncp.edu.pe").count(), 1)
         mal = self.client.post("/api/v1/auth/registro/", {
             "email": "diego@gmail.com", "first_name": "D", "last_name": "Q", "password": "Otra-clave-456",
         })
