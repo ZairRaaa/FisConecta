@@ -1,0 +1,12 @@
+.venv
+/.venv/
+.venv/
+.env
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+
+# Archivos Estáticos
+media/

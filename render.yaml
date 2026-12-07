@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: fisconecta-uncp
+    runtime: docker
+    region: oregon
+    plan: free
+    healthCheckPath: /health/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fisconecta-postgres
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: coordinacion@fisconecta.test
+      - key: DJANGO_SUPERUSER_PASSWORD
+        generateValue: true
+
+databases:
+  - name: fisconecta-postgres
+    plan: free
+    region: oregon
+    ipAllowList: []

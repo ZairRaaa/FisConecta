@@ -1,0 +1,12 @@
+.git
+**/.git
+**/node_modules
+**/dist
+**/.venv
+**/.local
+**/.env
+**/.env.*
+**/__pycache__
+**/media
+**/staticfiles
+**/*.pyc
