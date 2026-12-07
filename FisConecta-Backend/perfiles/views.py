@@ -5,7 +5,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from config.excepciones import ReglaDeNegocioError
+from config.excepciones import ConflictoDeEstadoError, ReglaDeNegocioError
 from cuentas.permissions import EsAdministrador, EsEstudiante
 
 from . import github
@@ -77,16 +77,20 @@ class VerificarGithubView(MiPerfilMixin, APIView):
         if not usuario:
             raise ReglaDeNegocioError("Primero guarda una URL de GitHub válida.", codigo="github_sin_url")
         try:
-            repos = github.consultar_usuario(usuario)
+            perfil_publico = github.consultar_usuario(usuario)
         except ConnectionError as error:
             return Response({"codigo": "github_no_disponible", "detalle": str(error)},
                             status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        if repos is None:
+        if perfil_publico is None:
             raise ReglaDeNegocioError(f"El usuario '{usuario}' no existe en GitHub.", codigo="github_no_existe")
-        perfil.github_verificado = True
-        perfil.github_repos_publicos = repos
-        perfil.save(update_fields=["github_verificado", "github_repos_publicos", "actualizado_en"])
-        return Response({"github_verificado": True, "github_repos_publicos": repos})
+        datos = {"github_verificado": True, "github_repos_publicos": perfil_publico.repos_publicos}
+        actualizados = PerfilEstudiante.objects.filter(pk=perfil.pk, github_url=perfil.github_url).update(
+            **datos, actualizado_en=timezone.now(),
+        )
+        if not actualizados:
+            raise ConflictoDeEstadoError("El enlace cambió. Vuelve a verificar el enlace guardado.",
+                                         codigo="github_url_cambiada")
+        return Response(datos)
 
 
 class PerfilEstudianteAdminView(generics.RetrieveAPIView):

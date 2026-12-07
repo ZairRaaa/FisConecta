@@ -1,6 +1,7 @@
 import shutil
 import tempfile
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -9,6 +10,7 @@ from rest_framework.test import APIClient
 from catalogos.models import AreaInteres, Tecnologia
 from cuentas.models import Usuario
 
+from .github import PerfilPublico
 from .models import PerfilEstudiante
 
 MEDIA_TEMPORAL = tempfile.mkdtemp()
@@ -68,12 +70,43 @@ class PerfilTests(TestCase):
         r = self.cliente.post("/api/v1/estudiantes/me/cv/", {"cv": falso}, format="multipart")
         self.assertEqual(r.status_code, 400)
 
-    @patch("perfiles.github.consultar_usuario", return_value=12)
+    @patch("perfiles.github.consultar_usuario", return_value=PerfilPublico(12))
     def test_verificar_github(self, _mock):
         self.completar_perfil()
         r = self.cliente.post("/api/v1/estudiantes/me/github/verificar/")
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(r.data["github_repos_publicos"], 12)
+
+    @override_settings(CACHES={"default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "test-limite-github",
+    }})
+    @patch("perfiles.github._leer")
+    def test_verificar_github_consulta_la_pagina_publica_si_la_api_limita(self, leer):
+        self.completar_perfil()
+        leer.side_effect = [
+            HTTPError("https://api.github.com", 429, "Too Many Requests", {"Retry-After": "60"}, None),
+            b'<meta property="og:type" content="profile"><meta property="profile:username" content="Valerojas-dev">',
+        ]
+        url = "/api/v1/estudiantes/me/github/verificar/"
+        r = self.cliente.post(url)
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data, {"github_verificado": True, "github_repos_publicos": None})
+        self.assertEqual(self.cliente.post(url).data, r.data)
+        self.assertEqual(leer.call_count, 2)
+
+    @override_settings(CACHES={"default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "test-error-github",
+    }})
+    @patch("perfiles.github._leer")
+    def test_verificar_github_no_confirma_una_pagina_que_no_es_el_perfil(self, leer):
+        self.completar_perfil()
+        leer.side_effect = [
+            TimeoutError(),
+            b'<meta property="og:type" content="profile"><meta property="profile:username" content="otro-usuario">',
+        ]
+        r = self.cliente.post("/api/v1/estudiantes/me/github/verificar/")
+        self.assertEqual(r.status_code, 503)
+        self.assertFalse(self.cliente.get(URL).data["github_verificado"])
 
     def test_admin_no_tiene_mi_perfil_pero_ve_el_de_un_estudiante(self):
         admin = Usuario.objects.create_user("carlos@fis.edu.pe", "x", rol=Usuario.Rol.ADMINISTRADOR)
