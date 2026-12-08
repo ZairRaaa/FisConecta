@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, BriefcaseBusiness, CalendarDays, ChartNoAxesCombined, CheckCheck, ClipboardList, Clock3, FileCheck2, Plus, Search, Upload, UserRound, Users } from 'lucide-react';
 import { query, request, rows } from './api.js';
 import { currency, formatDate } from './domain.js';
-import { OfferCard } from './offers.jsx';
+import { OfferCard } from './features/ofertas/components/OfferCard.jsx';
 import { Badge, Banner, Button, Empty, ErrorBlock, Field, LinkButton, Loaded, Metric, Modal, PageHeader, Pagination, useAction, useLoad, useWorkspace } from './ui.jsx';
 
 export function StudentHome() {

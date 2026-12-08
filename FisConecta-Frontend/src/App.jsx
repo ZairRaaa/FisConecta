@@ -8,7 +8,10 @@ import { currentSession, request, signIn, signInDemo, signOut } from './api.js';
 import { dateOffset, fullName, initials } from './domain.js';
 import { Banner, Brand, Button, Empty, ErrorBlock, Field, LinkButton, updateField, useAction, useLoad, useWorkspace } from './ui.jsx';
 import { AdminHome, Notifications, Reports, StudentHome } from './dashboard.jsx';
-import { Companies, OfferDetail, OfferEditor, Offers } from './offers.jsx';
+import { OfferDetail } from './features/ofertas/pages/OfferDetailPage.jsx';
+import { Offers } from './features/ofertas/pages/OffersPage.jsx';
+import { OfferEditor } from './features/admin/ofertas/pages/OfferEditorPage.jsx';
+import { CompaniesPage } from './features/admin/empresas/CompaniesPage.jsx';
 import { ApplicationDetail, Applications, Candidates } from './applications.jsx';
 import { StudentProfile } from './profile.jsx';
 import { AgreementDetail, Agreements, InterviewDetail, Interviews } from './process.jsx';
@@ -108,7 +111,7 @@ export function App() {
         <Route path="ofertas/:id/editar" element={<OfferEditor />} />
         <Route path="ofertas/:id/candidatos" element={<Candidates />} />
         <Route path="postulaciones" element={<Applications />} />
-        <Route path="empresas" element={<Companies />} />
+        <Route path="empresas" element={<CompaniesPage />} />
         <Route path="reportes" element={<Reports />} />
       </Route>
       <Route path="*" element={<Empty title="Página no encontrada" action={<LinkButton to={home}>Volver al inicio</LinkButton>} />} />
