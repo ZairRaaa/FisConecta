@@ -13,7 +13,7 @@ import { Offers } from './features/ofertas/pages/OffersPage.jsx';
 import { OfferEditor } from './features/admin/ofertas/pages/OfferEditorPage.jsx';
 import { CompaniesPage } from './features/admin/empresas/CompaniesPage.jsx';
 import { ApplicationDetail, Applications, Candidates } from './applications.jsx';
-import { StudentProfile } from './profile.jsx';
+import { StudentProfile } from './features/perfil/pages/ProfilePage.jsx';
 import { AgreementDetail, Agreements, InterviewDetail, Interviews } from './process.jsx';
 
 const demoOnly = import.meta.env.VITE_DEMO_ONLY === 'true';
