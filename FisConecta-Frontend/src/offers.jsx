@@ -345,18 +345,19 @@ export function Companies() {
   return <>
     <PageHeader title="Empresas" detail="Gestiona las organizaciones que publican oportunidades de prácticas."
       action={<Button icon={Plus} onClick={() => setActive(companyDefaults)}>Registrar empresa</Button>} />
-    <form className="surface filters search-row" onSubmit={(event) => { event.preventDefault(); setFilter(search.trim()); }}>
+    <form className="surface filters search-row company-search" onSubmit={(event) => { event.preventDefault(); setFilter(search.trim()); }}>
       <label className="search-field"><Search size={18} /><input aria-label="Buscar empresas" placeholder="Buscar por nombre o RUC" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <Button type="submit">Buscar</Button>
     </form>
-    <Loaded state={state}>{(companies) => companies.length ? <div className="surface table-wrap"><table>
+    <Loaded state={state}>{(companies) => companies.length ? <div className="surface table-wrap company-table"><table>
       <thead><tr><th>Empresa</th><th>RUC</th><th>Sector</th><th>Ubicación</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody>{companies.map((company) => <tr key={company.id}>
-        <td><div className="company-line"><span className="company-mark">{company.iniciales || initials(company.nombre_comercial)}</span>
+        <td data-label="Empresa"><div className="company-line"><span className="company-mark">{company.iniciales || initials(company.nombre_comercial)}</span>
           <div><strong>{company.nombre_comercial}</strong><small>{company.razon_social}</small></div></div></td>
-        <td>{company.ruc}</td><td>{company.sector || '—'}</td><td>{company.ubicacion || '—'}</td>
-        <td><Badge tone={company.activo ? 'teal' : 'neutral'}>{company.activo ? 'Activa' : 'Inactiva'}</Badge></td>
-        <td><Button icon={Edit3} variant="ghost" onClick={() => setActive(company)}>Editar</Button></td>
+        <td data-label="RUC">{company.ruc}</td><td data-label="Sector">{company.sector || '—'}</td>
+        <td data-label="Ubicación">{company.ubicacion || '—'}</td>
+        <td data-label="Estado"><Badge tone={company.activo ? 'teal' : 'neutral'}>{company.activo ? 'Activa' : 'Inactiva'}</Badge></td>
+        <td data-label="Acciones"><Button icon={Edit3} variant="ghost" onClick={() => setActive(company)}>Editar</Button></td>
       </tr>)}</tbody>
     </table></div> : <Empty title="No encontramos empresas" icon={Building2} />}</Loaded>
     {active && <CompanyForm company={active} close={() => setActive(null)} saved={() => { notify('Empresa guardada'); setActive(null); state.reload(); }} />}
