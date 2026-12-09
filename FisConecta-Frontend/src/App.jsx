@@ -111,6 +111,7 @@ export function App() {
         <Route path="ofertas/:id/editar" element={<OfferEditor />} />
         <Route path="ofertas/:id/candidatos" element={<Candidates />} />
         <Route path="postulaciones" element={<Applications />} />
+        <Route path="convenios/:id" element={<AgreementDetail />} />
         <Route path="empresas" element={<CompaniesPage />} />
         <Route path="reportes" element={<Reports />} />
       </Route>
