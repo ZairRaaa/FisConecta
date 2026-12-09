@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, ArrowRightLeft, Bell, BriefcaseBusiness, Building2, CalendarDays, ChartNoAxesCombined, CheckCircle2,
-  ClipboardList, FileCheck2, GraduationCap, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Sun, UserRound, X,
+  ClipboardList, Eye, EyeOff, FileCheck2, GraduationCap, LayoutDashboard, LogOut, Menu, Moon, ShieldCheck, Sun, UserRound, X,
 } from 'lucide-react';
 import { currentSession, request, signIn, signInDemo, signOut } from './api.js';
 import { dateOffset, fullName, initials } from './domain.js';
@@ -186,6 +186,7 @@ function Shell({ session, admin, notice, notify, dismissNotice, leave, enterDemo
 
 function Auth({ enter, enterDemo, theme, register = false }) {
   const [form, setForm] = useState({ email: '', password: '', first_name: '', last_name: '', fecha_nacimiento: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [registered, setRegistered] = useState(false);
   const action = useAction();
   const change = updateField(setForm);
@@ -230,9 +231,19 @@ function Auth({ enter, enterDemo, theme, register = false }) {
           <Field label="Correo institucional" type="email" name="email" value={form.email} onChange={change}
             placeholder="nombre@uncp.edu.pe" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
           {register && <Field label="Fecha de nacimiento" type="date" max={dateOffset()} name="fecha_nacimiento" value={form.fecha_nacimiento} onChange={change} />}
-          <Field label="Contraseña" type="password" name="password" value={form.password} onChange={change}
-            placeholder={register ? 'Mínimo 8 caracteres' : 'Ingresa tu contraseña'} minLength={register ? 8 : undefined}
-            autoComplete={register ? 'new-password' : 'current-password'} required />
+          <Field label="Contraseña" name="password" value={form.password} onChange={change}
+            hint={showPassword ? 'La contraseña está visible.' : undefined}>
+            <div className="password-field">
+              <input type={showPassword ? 'text' : 'password'} name="password" value={form.password} onChange={change}
+                placeholder={register ? 'Mínimo 8 caracteres' : 'Ingresa tu contraseña'} minLength={register ? 8 : undefined}
+                autoComplete={register ? 'new-password' : 'current-password'} required />
+              <button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={showPassword}
+                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </Field>
           <ErrorBlock error={action.error} />
           <Button type="submit" className="auth-submit" busy={action.busy}>{register ? 'Crear cuenta' : 'Ingresar'} <ArrowRight size={17} /></Button>
         </form>}
