@@ -3,7 +3,7 @@ WORKDIR /build
 COPY FisConecta-Frontend/package.json FisConecta-Frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY FisConecta-Frontend/ ./
-RUN VITE_HASH_ROUTER=true VITE_ENABLE_DEMO=false npm run build
+RUN VITE_HASH_ROUTER=true npm run build
 
 FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
